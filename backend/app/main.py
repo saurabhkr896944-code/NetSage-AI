@@ -1,12 +1,17 @@
 from fastapi import FastAPI
 
+from app.api.health import router as health_router
+from app.api.v1.router import api_router
+from app.core.config import get_settings
+
+
+settings = get_settings()
+
 app = FastAPI(
-    title="NetSage AI",
+    title=settings.app_name,
     description="AI-powered network troubleshooting and diagnosis platform",
-    version="0.1.0",
+    version=settings.app_version,
 )
 
-
-@app.get("/health")
-def health_check() -> dict[str, str]:
-    return {"status": "healthy"}
+app.include_router(health_router)
+app.include_router(api_router)
