@@ -10,6 +10,7 @@ REQUIRED_COLUMNS = {
     "device_type",
     "symptoms",
     "evidence",
+    "rule_ids",
     "expected_root_cause",
     "expected_action",
 }
@@ -50,7 +51,7 @@ def load_cases(csv_path: str | Path) -> list[TroubleshootingCase]:
 
             evidence_text = row["evidence"].strip()
 
-            evidence = {}
+            evidence: dict[str, str] = {}
 
             if evidence_text:
                 key, separator, value = evidence_text.partition(":")
@@ -60,6 +61,12 @@ def load_cases(csv_path: str | Path) -> list[TroubleshootingCase]:
                 else:
                     evidence["observation"] = evidence_text
 
+            rule_ids = [
+                rule_id.strip()
+                for rule_id in row["rule_ids"].split(";")
+                if rule_id.strip()
+            ]
+
             cases.append(
                 TroubleshootingCase(
                     case_id=row["case_id"].strip(),
@@ -67,6 +74,7 @@ def load_cases(csv_path: str | Path) -> list[TroubleshootingCase]:
                     device_type=row["device_type"].strip(),
                     symptoms=symptoms,
                     evidence=evidence,
+                    rule_ids=rule_ids,
                     expected_root_cause=(
                         row["expected_root_cause"].strip()
                         or None
