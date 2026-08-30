@@ -11,9 +11,14 @@ class Settings(BaseSettings):
     api_host: str = "127.0.0.1"
     api_port: int = 8000
 
-    database_url: str = ""
-    ai_provider: str = ""
+    database_url: str = "sqlite:///./data/netsage.db"
+
+    ai_provider: str = "openai"
     ai_api_key: str = ""
+    ai_model: str = "gpt-5-mini"
+
+    openai_api_key: str = ""
+    openai_model: str = "gpt-5-mini"
 
     log_level: str = "INFO"
 
