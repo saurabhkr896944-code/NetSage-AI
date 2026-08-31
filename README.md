@@ -66,9 +66,28 @@ AI reasoning operates on supplied case information, observed evidence, and deter
 
 Screenshots
 
+
 Dashboard Overview
 
+### Dashboard Overview
 
+![NetSage AI Dashboard](docs/screenshots/01-dashboard-overview.png)
+
+### Incident & Evidence
+
+![Incident and Evidence](docs/screenshots/02-incident-evidence.png)
+
+### Diagnosis Result
+
+![Diagnosis Result](docs/screenshots/03-diagnosis-result.png)
+
+### Human Review
+
+![Human Review](docs/screenshots/04-human-review.png)
+
+### API Documentation
+
+![API Documentation](docs/screenshots/05-api-documentation.png)
 
 Incident & Evidence
 
