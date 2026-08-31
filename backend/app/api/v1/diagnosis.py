@@ -1,4 +1,4 @@
-import json
+﻿import json
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -15,11 +15,14 @@ from app.services.ai.providers.openai_provider import (
     OpenAIProvider,
 )
 from app.services.case_loader import load_cases
+from pathlib import Path
 from app.services.evidence_ingestion import (
     EvidenceIngestionError,
     ingest_evidence,
 )
 
+
+CASE_DATASET = Path(__file__).resolve().parents[4] / "data" / "cases" / "cases.csv"
 
 router = APIRouter(
     prefix="/diagnose",
@@ -28,7 +31,7 @@ router = APIRouter(
 
 
 def get_case_by_id(case_id: str):
-    cases = load_cases("data/cases/cases.csv")
+    cases = load_cases(CASE_DATASET)
 
     for case in cases:
         if case.case_id == case_id:
@@ -246,3 +249,5 @@ def get_diagnosis_review(
         )
 
     return record_to_review(review)
+
+

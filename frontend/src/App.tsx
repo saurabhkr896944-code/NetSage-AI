@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import type {
   ChangeEvent,
   FormEvent,
@@ -17,6 +17,8 @@ type Case = {
   osi_layer?: string | null;
   concept?: string | null;
   severity?: string | null;
+  topology_note?: string | null;
+  show_output?: string | null;
 };
 
 type Diagnosis = {
@@ -810,7 +812,10 @@ function App() {
                 <span className="result-label">
                   AI / HUMAN AGREEMENT
                 </span>
-                <h3>40%</h3>`r`n                <p>`r`n                  2 of 5 documented reviews matched the AI diagnosis.`r`n                </p>
+                <h3>40%</h3>
+                <p>
+                  2 of 5 documented reviews matched the AI diagnosis.
+                </p>
               </div>
             </div>
 
@@ -928,7 +933,7 @@ function App() {
                           }
                         >
                           {item.case_id}{" "}
-                          â€”{" "}
+                          -{" "}
                           {item.title}
                         </option>
                       ),
@@ -962,6 +967,28 @@ function App() {
                     </span>
                   )}
                 </div>
+
+                {(selectedCase?.topology_note || selectedCase?.show_output) && (
+                  <div className="case-context">
+                    {selectedCase?.topology_note && (
+                      <div className="case-context-block">
+                        <span className="case-context-label">
+                          TOPOLOGY CONTEXT
+                        </span>
+                        <p>{selectedCase.topology_note}</p>
+                      </div>
+                    )}
+
+                    {selectedCase?.show_output && (
+                      <div className="case-context-block">
+                        <span className="case-context-label">
+                          OBSERVED DEVICE OUTPUT
+                        </span>
+                        <pre>{selectedCase.show_output}</pre>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="field-grid">
                   <label>
@@ -1186,7 +1213,7 @@ function App() {
                       Run diagnosis
 
                       <span>
-                        â†’
+                        {"->"}
                       </span>
                     </>
                   )}
@@ -1265,7 +1292,7 @@ function App() {
                           ]) =>
                             `${key}: ${itemValue}`,
                         )
-                        .join(" Â· ")}
+                        .join(" . ")}
                     </small>
                   </button>
                 ))}
@@ -1576,3 +1603,5 @@ function App() {
 }
 
 export default App;
+
+

@@ -26,9 +26,6 @@ def load_cases(
             f"Case dataset not found: {path}"
         )
 
-    # utf-8-sig handles both:
-    # 1. normal UTF-8 files
-    # 2. UTF-8 files containing a BOM
     with path.open(
         mode="r",
         encoding="utf-8-sig",
@@ -41,7 +38,6 @@ def load_cases(
                 "Case dataset has no header row."
             )
 
-        # Strip whitespace and BOM characters from headers.
         reader.fieldnames = [
             field.strip().lstrip("\ufeff")
             for field in reader.fieldnames
@@ -61,8 +57,6 @@ def load_cases(
         cases: list[TroubleshootingCase] = []
 
         for row in reader:
-            # Normalize row keys as well, so the loader remains
-            # robust if a CSV contains unexpected BOM/whitespace.
             normalized_row = {
                 key.strip().lstrip("\ufeff"): (
                     value.strip()
@@ -104,6 +98,14 @@ def load_cases(
                     device_type=normalized_row["device_type"],
                     symptoms=symptoms,
                     evidence=evidence,
+                    topology_note=(
+                        normalized_row.get("topology_note")
+                        or None
+                    ),
+                    show_output=(
+                        normalized_row.get("show_output")
+                        or None
+                    ),
                     rule_ids=rule_ids,
                     expected_root_cause=(
                         normalized_row["expected_root_cause"]
@@ -111,6 +113,18 @@ def load_cases(
                     ),
                     expected_action=(
                         normalized_row["expected_action"]
+                        or None
+                    ),
+                    osi_layer=(
+                        normalized_row.get("osi_layer")
+                        or None
+                    ),
+                    concept=(
+                        normalized_row.get("concept")
+                        or None
+                    ),
+                    severity=(
+                        normalized_row.get("severity")
                         or None
                     ),
                 )

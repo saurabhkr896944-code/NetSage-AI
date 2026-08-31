@@ -5,7 +5,7 @@ class Settings(BaseSettings):
     openai_api_key: str
     openai_model: str = "gpt-5-mini"
 
-    database_url: str = "sqlite:///./data/netsage.db"
+    database_url: str = "sqlite:///../data/netsage.db"
 
     model_config = SettingsConfigDict(
         env_file=".env",
