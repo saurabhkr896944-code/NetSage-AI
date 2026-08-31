@@ -1,75 +1,96 @@
-# React + TypeScript + Vite
+# NetSage AI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+AI-assisted network troubleshooting and diagnosis platform that combines deterministic network rules, structured network evidence, LLM reasoning, persistent diagnosis records, and human review.
 
-Currently, two official plugins are available:
+## Project Status
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Production-ready prototype / portfolio project.
 
-## React Compiler
+- 33 troubleshooting cases
+- Deterministic rule-based diagnosis
+- AI-assisted diagnosis
+- Structured LLM output validation
+- Deterministic fallback when the LLM is unavailable
+- SQLite persistence
+- Human review workflow
+- Diagnosis and review retrieval
+- React + TypeScript dashboard
+- FastAPI backend
+- 104 automated backend tests passing
+- Production frontend build verified
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## Overview
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+NetSage AI helps network engineers investigate network incidents using an evidence-driven workflow.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+The platform combines:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+1. Structured troubleshooting cases
+2. Network evidence ingestion
+3. Deterministic troubleshooting rules
+4. AI-assisted reasoning
+5. Grounding validation
+6. Persistent diagnosis records
+7. Human review and approval
+8. A web-based diagnostic dashboard
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The system is designed to keep observed evidence separate from inferred conclusions and to require human validation when appropriate.
 
-```
+---
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Key Features
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Evidence-driven diagnosis
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Network evidence is represented using structured fields:
 
-```
+- Source
+- Category
+- Observation
+- Value
+
+This provides a consistent interface for diagnostic processing.
+
+### Deterministic rule engine
+
+NetSage AI contains deterministic troubleshooting rules for network conditions such as:
+
+- High interface utilization
+- DNS resolution failures
+- DHCP failures
+- Gateway mismatches
+- VLAN configuration issues
+- Routing conditions
+- Other network troubleshooting scenarios
+
+Each case is associated with an expected rule.
+
+### AI-assisted reasoning
+
+The deterministic findings and supplied evidence are passed to an LLM provider for structured diagnosis.
+
+The AI is instructed to:
+
+- Use only supplied information
+- Avoid inventing evidence
+- Distinguish facts from conclusions
+- State uncertainty
+- Provide practical troubleshooting actions
+- Require human review when appropriate
+
+### Structured AI responses
+
+LLM responses are validated against the application's `Diagnosis` schema.
+
+A diagnosis contains:
+
+```text
+case_id
+root_cause
+supporting_evidence
+confidence
+recommended_actions
+uncertainty
+requires_human_review

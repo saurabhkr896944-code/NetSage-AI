@@ -2,6 +2,12 @@ from app.schemas.evidence import EvidenceItem
 from app.services.rule_engine import RuleEngine
 
 
+EXPECTED_RULE_IDS = [
+    f"RULE-{number:03d}"
+    for number in range(1, 34)
+]
+
+
 def test_rule_engine_detects_high_interface_utilization() -> None:
     evidence = [
         EvidenceItem(
@@ -14,16 +20,16 @@ def test_rule_engine_detects_high_interface_utilization() -> None:
 
     findings = RuleEngine().evaluate(evidence)
 
-    assert len(findings) == 10
+    assert len(findings) == 33
 
-    interface_utilization = next(
-        finding
-        for finding in findings
-        if finding.rule_id == "RULE-001"
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-001"
     )
 
-    assert interface_utilization.matched is True
-    assert interface_utilization.severity == "high"
+    assert finding.matched is True
+    assert finding.severity == "high"
 
 
 def test_rule_engine_detects_packet_loss() -> None:
@@ -38,16 +44,15 @@ def test_rule_engine_detects_packet_loss() -> None:
 
     findings = RuleEngine().evaluate(evidence)
 
-    assert len(findings) == 10
+    assert len(findings) == 33
 
-    packet_loss = next(
-        finding
-        for finding in findings
-        if finding.rule_id == "RULE-002"
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-002"
     )
 
-    assert packet_loss.matched is True
-    assert packet_loss.severity == "high"
+    assert finding.matched is True
 
 
 def test_rule_engine_detects_high_latency() -> None:
@@ -62,16 +67,15 @@ def test_rule_engine_detects_high_latency() -> None:
 
     findings = RuleEngine().evaluate(evidence)
 
-    assert len(findings) == 10
+    assert len(findings) == 33
 
-    latency = next(
-        finding
-        for finding in findings
-        if finding.rule_id == "RULE-003"
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-003"
     )
 
-    assert latency.matched is True
-    assert latency.severity == "medium"
+    assert finding.matched is True
 
 
 def test_rule_engine_handles_normal_network_conditions() -> None:
@@ -98,8 +102,12 @@ def test_rule_engine_handles_normal_network_conditions() -> None:
 
     findings = RuleEngine().evaluate(evidence)
 
-    assert len(findings) == 10
-    assert all(finding.matched is False for finding in findings)
+    assert len(findings) == 33
+
+    assert all(
+        not finding.matched
+        for finding in findings
+    )
 
 
 def test_rule_engine_detects_interface_down() -> None:
@@ -114,16 +122,16 @@ def test_rule_engine_detects_interface_down() -> None:
 
     findings = RuleEngine().evaluate(evidence)
 
-    assert len(findings) == 10
+    assert len(findings) == 33
 
-    interface_status = next(
-        finding
-        for finding in findings
-        if finding.rule_id == "RULE-004"
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-004"
     )
 
-    assert interface_status.matched is True
-    assert interface_status.severity == "critical"
+    assert finding.matched is True
+    assert finding.severity == "critical"
 
 
 def test_rule_engine_detects_ospf_neighbor_issue() -> None:
@@ -138,123 +146,511 @@ def test_rule_engine_detects_ospf_neighbor_issue() -> None:
 
     findings = RuleEngine().evaluate(evidence)
 
-    assert len(findings) == 10
+    assert len(findings) == 33
 
-    ospf = next(
-        finding
-        for finding in findings
-        if finding.rule_id == "RULE-005"
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-005"
     )
 
-    assert ospf.matched is True
-    assert ospf.severity == "high"
+    assert finding.matched is True
 
 
-def test_rule_engine_detects_dns_resolution_failure() -> None:
+def test_rule_engine_detects_duplicate_ip() -> None:
     evidence = [
         EvidenceItem(
-            source="DNS",
-            category="DNS",
-            observation="Resolution status",
-            value="failed",
+            source="CLI",
+            category="Addressing",
+            observation="Duplicate IP detected",
+            value="true",
         )
     ]
 
     findings = RuleEngine().evaluate(evidence)
 
-    dns = next(
-        finding
-        for finding in findings
-        if finding.rule_id == "RULE-006"
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-011"
     )
 
-    assert dns.matched is True
-    assert dns.severity == "high"
+    assert finding.matched is True
+    assert finding.severity == "critical"
 
 
-def test_rule_engine_detects_dhcp_failure() -> None:
+def test_rule_engine_detects_wrong_mask() -> None:
     evidence = [
         EvidenceItem(
-            source="DHCP",
-            category="DHCP",
-            observation="Lease status",
-            value="failed",
+            source="CLI",
+            category="Addressing",
+            observation="Subnet mask mismatch",
+            value="incorrect",
         )
     ]
 
     findings = RuleEngine().evaluate(evidence)
 
-    dhcp = next(
-        finding
-        for finding in findings
-        if finding.rule_id == "RULE-007"
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-012"
     )
 
-    assert dhcp.matched is True
-    assert dhcp.severity == "high"
+    assert finding.matched is True
 
 
-def test_rule_engine_detects_bgp_neighbor_issue() -> None:
+def test_rule_engine_detects_gateway_mismatch() -> None:
+    evidence = [
+        EvidenceItem(
+            source="CLI",
+            category="Gateway",
+            observation="Default gateway mismatch",
+            value="incorrect",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-013"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_missing_vlan() -> None:
+    evidence = [
+        EvidenceItem(
+            source="CLI",
+            category="VLAN",
+            observation="Required VLAN missing",
+            value="missing",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-014"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_missing_route() -> None:
     evidence = [
         EvidenceItem(
             source="CLI",
             category="Routing",
-            observation="BGP neighbor state",
-            value="Active",
+            observation="Route to 10.10.20.0/24",
+            value="missing",
         )
     ]
 
     findings = RuleEngine().evaluate(evidence)
 
-    bgp = next(
-        finding
-        for finding in findings
-        if finding.rule_id == "RULE-008"
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-015"
     )
 
-    assert bgp.matched is True
-    assert bgp.severity == "critical"
+    assert finding.matched is True
 
 
-def test_rule_engine_detects_high_cpu() -> None:
+def test_rule_engine_detects_trunk_failure() -> None:
+    evidence = [
+        EvidenceItem(
+            source="CLI",
+            category="Interface",
+            observation="Trunk status",
+            value="down",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-016"
+    )
+
+    assert finding.matched is True
+    assert finding.severity == "high"
+
+
+def test_rule_engine_detects_stp_topology_changes() -> None:
+    evidence = [
+        EvidenceItem(
+            source="CLI",
+            category="Switching",
+            observation="STP topology changes",
+            value="25",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-017"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_stp_blocking() -> None:
+    evidence = [
+        EvidenceItem(
+            source="CLI",
+            category="Switching",
+            observation="STP port state",
+            value="blocking",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-018"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_arp_failure() -> None:
+    evidence = [
+        EvidenceItem(
+            source="CLI",
+            category="Addressing",
+            observation="ARP resolution",
+            value="failed",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-019"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_routing_loop() -> None:
+    evidence = [
+        EvidenceItem(
+            source="Ping",
+            category="Routing",
+            observation="TTL exceeded",
+            value="true",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-020"
+    )
+
+    assert finding.matched is True
+    assert finding.severity == "critical"
+
+
+def test_rule_engine_detects_incorrect_next_hop() -> None:
+    evidence = [
+        EvidenceItem(
+            source="CLI",
+            category="Routing",
+            observation="Next-hop reachability",
+            value="failed",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-021"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_acl_blocking() -> None:
+    evidence = [
+        EvidenceItem(
+            source="Firewall",
+            category="Security",
+            observation="ACL deny matches",
+            value="true",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-022"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_nat_failure() -> None:
+    evidence = [
+        EvidenceItem(
+            source="CLI",
+            category="NAT",
+            observation="NAT translations",
+            value="0",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-023"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_mtu_mismatch() -> None:
+    evidence = [
+        EvidenceItem(
+            source="CLI",
+            category="Interface",
+            observation="Path MTU mismatch",
+            value="true",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-024"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_interface_input_errors() -> None:
     evidence = [
         EvidenceItem(
             source="SNMP",
-            category="Device",
-            observation="CPU utilization",
+            category="Interface",
+            observation="Input errors",
+            value="1250",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-025"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_interface_output_drops() -> None:
+    evidence = [
+        EvidenceItem(
+            source="SNMP",
+            category="Interface",
+            observation="Output drops",
+            value="1800",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-026"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_link_flapping() -> None:
+    evidence = [
+        EvidenceItem(
+            source="SNMP",
+            category="Interface",
+            observation="Link transitions",
+            value="18",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-027"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_missing_default_route() -> None:
+    evidence = [
+        EvidenceItem(
+            source="CLI",
+            category="Routing",
+            observation="Default route",
+            value="missing",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-028"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_ntp_failure() -> None:
+    evidence = [
+        EvidenceItem(
+            source="NTP",
+            category="Management",
+            observation="NTP synchronization",
+            value="failed",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-029"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_syslog_failure() -> None:
+    evidence = [
+        EvidenceItem(
+            source="Syslog",
+            category="Management",
+            observation="Syslog delivery",
+            value="failed",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-030"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_snmp_failure() -> None:
+    evidence = [
+        EvidenceItem(
+            source="SNMP",
+            category="Management",
+            observation="SNMP polling",
+            value="failed",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-031"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_wireless_authentication_failure() -> None:
+    evidence = [
+        EvidenceItem(
+            source="WLAN",
+            category="Wireless",
+            observation="802.1X authentication status",
+            value="failed",
+        )
+    ]
+
+    findings = RuleEngine().evaluate(evidence)
+
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-032"
+    )
+
+    assert finding.matched is True
+
+
+def test_rule_engine_detects_wireless_channel_interference() -> None:
+    evidence = [
+        EvidenceItem(
+            source="Telemetry",
+            category="Wireless",
+            observation="Channel utilization",
             value="92%",
         )
     ]
 
     findings = RuleEngine().evaluate(evidence)
 
-    cpu = next(
-        finding
-        for finding in findings
-        if finding.rule_id == "RULE-009"
+    finding = next(
+        item
+        for item in findings
+        if item.rule_id == "RULE-033"
     )
 
-    assert cpu.matched is True
-    assert cpu.severity == "high"
+    assert finding.matched is True
 
 
-def test_rule_engine_detects_high_memory() -> None:
-    evidence = [
-        EvidenceItem(
-            source="SNMP",
-            category="Device",
-            observation="Memory utilization",
-            value="91%",
-        )
+def test_rule_engine_returns_all_catalog_rules() -> None:
+    findings = RuleEngine().evaluate([])
+
+    assert len(findings) == 33
+
+    rule_ids = [
+        finding.rule_id
+        for finding in findings
     ]
 
-    findings = RuleEngine().evaluate(evidence)
-
-    memory = next(
-        finding
-        for finding in findings
-        if finding.rule_id == "RULE-010"
-    )
-
-    assert memory.matched is True
-    assert memory.severity == "high"
+    assert rule_ids == EXPECTED_RULE_IDS

@@ -10,7 +10,7 @@ class DhcpRule(Rule):
         for item in evidence:
             if (
                 item.category.lower() == "dhcp"
-                and item.observation.lower() == "lease status"
+                and item.observation.lower() == "dhcp lease status"
                 and item.value
             ):
                 status = item.value.strip().lower()
@@ -21,7 +21,9 @@ class DhcpRule(Rule):
                         matched=True,
                         severity="high",
                         finding="DHCP lease acquisition is failing.",
-                        evidence=[f"DHCP lease status: {item.value}"],
+                        evidence=[
+                            f"DHCP lease status: {item.value}"
+                        ],
                         recommended_action=(
                             "Check DHCP server availability, VLAN configuration, "
                             "DHCP relay settings, and address-pool capacity."

@@ -2,9 +2,13 @@ from app.schemas.case import TroubleshootingCase
 from app.schemas.diagnosis import Diagnosis
 from app.schemas.evidence import EvidenceItem
 from app.schemas.rule import RuleFinding
+
 from app.services.ai.prompt_builder import build_diagnosis_prompt
 from app.services.ai.providers.base import LLMProvider
-from app.services.ai.response_parser import parse_diagnosis_response
+from app.services.ai.response_parser import (
+    parse_diagnosis_response,
+    validate_diagnosis_grounding,
+)
 
 
 def build_diagnosis_context(
@@ -41,7 +45,11 @@ def create_diagnosis(
             (
                 f"{item.category}: "
                 f"{item.observation}"
-                + (f" = {item.value}" if item.value else "")
+                + (
+                    f" = {item.value}"
+                    if item.value
+                    else ""
+                )
             )
             for item in evidence
         ]
@@ -49,33 +57,63 @@ def create_diagnosis(
         return Diagnosis(
             case_id=case.case_id,
             root_cause="Insufficient evidence",
-            supporting_evidence=observed_evidence or [
-                "No diagnostic evidence was provided."
-            ],
+            supporting_evidence=(
+                observed_evidence
+                or [
+                    "No diagnostic evidence was provided."
+                ]
+            ),
             confidence=0.0,
             recommended_actions=[
-                "Collect additional network evidence before determining the root cause."
+                "Collect additional network evidence before "
+                "determining the root cause."
             ],
             uncertainty=[
-                "No deterministic troubleshooting rule matched the available evidence."
+                "No deterministic troubleshooting rule matched "
+                "the available evidence."
             ],
             requires_human_review=True,
         )
 
-    strongest_finding = matched_findings[0]
+    strongest_finding = max(
+        matched_findings,
+        key=lambda finding: _severity_weight(
+            finding.severity
+        ),
+    )
+
+    matched_count = len(matched_findings)
+
+    confidence = _calculate_fallback_confidence(
+        strongest_finding.severity,
+        matched_count,
+    )
+
+    uncertainty = [
+        "This preliminary diagnosis is based on deterministic "
+        "evidence and requires validation."
+    ]
+
+    if matched_count > 1:
+        uncertainty.append(
+            f"{matched_count} deterministic rules matched the "
+            "available evidence; additional investigation may "
+            "be required to distinguish contributing causes."
+        )
 
     return Diagnosis(
         case_id=case.case_id,
         root_cause=strongest_finding.finding,
         supporting_evidence=strongest_finding.evidence,
-        confidence=0.8,
+        confidence=confidence,
         recommended_actions=[
             strongest_finding.recommended_action
-            or "Investigate the condition identified by the deterministic rule."
+            or (
+                "Investigate the condition identified by "
+                "the deterministic rule."
+            )
         ],
-        uncertainty=[
-            "This preliminary diagnosis is based on deterministic evidence and requires validation."
-        ],
+        uncertainty=uncertainty,
         requires_human_review=True,
     )
 
@@ -94,4 +132,82 @@ def create_llm_diagnosis(
 
     raw_response = provider.generate(prompt)
 
-    return parse_diagnosis_response(raw_response)
+    diagnosis = parse_diagnosis_response(
+        raw_response
+    )
+
+    evidence_text = [
+        (
+            f"{item.category}: "
+            f"{item.observation}"
+            + (
+                f" = {item.value}"
+                if item.value
+                else ""
+            )
+        )
+        for item in evidence
+    ]
+
+    finding_text: list[str] = []
+
+    for finding in findings:
+        finding_text.append(
+            finding.finding
+        )
+
+        finding_text.extend(
+            finding.evidence
+        )
+
+    return validate_diagnosis_grounding(
+        diagnosis,
+        evidence_text,
+        finding_text,
+    )
+
+
+def _severity_weight(
+    severity: str,
+) -> int:
+    weights = {
+        "critical": 4,
+        "high": 3,
+        "medium": 2,
+        "low": 1,
+        "info": 0,
+    }
+
+    return weights.get(
+        severity.lower(),
+        0,
+    )
+
+
+def _calculate_fallback_confidence(
+    severity: str,
+    matched_count: int,
+) -> float:
+    """
+    Produce a conservative confidence score for deterministic
+    fallback diagnoses.
+    """
+
+    baseline = {
+        "critical": 0.90,
+        "high": 0.80,
+        "medium": 0.75,
+        "low": 0.65,
+        "info": 0.50,
+    }.get(
+        severity.lower(),
+        0.60,
+    )
+
+    if matched_count >= 2:
+        baseline += 0.05
+
+    return min(
+        round(baseline, 2),
+        0.95,
+    )

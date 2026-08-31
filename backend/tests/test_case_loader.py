@@ -12,18 +12,40 @@ CASE_DATASET = (
 )
 
 
+EXPECTED_CASE_COUNT = 33
+
+
 def test_case_dataset_loads() -> None:
     cases = load_cases(CASE_DATASET)
 
-    assert len(cases) >= 30
+    assert len(cases) == EXPECTED_CASE_COUNT
 
 
 def test_case_ids_are_unique() -> None:
     cases = load_cases(CASE_DATASET)
 
-    case_ids = [case.case_id for case in cases]
+    case_ids = [
+        case.case_id
+        for case in cases
+    ]
 
     assert len(case_ids) == len(set(case_ids))
+
+
+def test_case_ids_are_sequential() -> None:
+    cases = load_cases(CASE_DATASET)
+
+    case_ids = [
+        case.case_id
+        for case in cases
+    ]
+
+    expected_ids = [
+        f"CASE-{number:03d}"
+        for number in range(1, EXPECTED_CASE_COUNT + 1)
+    ]
+
+    assert case_ids == expected_ids
 
 
 def test_case_dataset_contains_required_information() -> None:
@@ -39,39 +61,40 @@ def test_case_dataset_contains_required_information() -> None:
         assert case.expected_action
 
 
-def test_initial_cases_have_rule_mappings() -> None:
+def test_all_cases_have_rule_mappings() -> None:
     cases = load_cases(CASE_DATASET)
 
-    initial_cases = [
-        case
-        for case in cases
-        if case.case_id <= "CASE-010"
-    ]
+    assert len(cases) == EXPECTED_CASE_COUNT
 
-    assert len(initial_cases) == 10
-
-    for case in initial_cases:
-        assert case.rule_ids
-
-
-def test_unimplemented_cases_can_have_empty_rule_mappings() -> None:
-    cases = load_cases(CASE_DATASET)
-
-    future_cases = [
-        case
-        for case in cases
-        if case.case_id > "CASE-010"
-    ]
-
-    assert len(future_cases) >= 20
+    for case in cases:
+        assert case.rule_ids, (
+            f"{case.case_id} has no rule mapping"
+        )
 
 
 def test_case_rule_mappings_reference_existing_rules() -> None:
     cases = load_cases(CASE_DATASET)
 
     catalog = get_rule_catalog()
-    valid_rule_ids = {rule.rule_id for rule in catalog}
+
+    valid_rule_ids = {
+        rule.rule_id
+        for rule in catalog
+    }
 
     for case in cases:
         for rule_id in case.rule_ids:
-            assert rule_id in valid_rule_ids
+            assert rule_id in valid_rule_ids, (
+                f"{case.case_id} references unknown rule "
+                f"{rule_id}"
+            )
+
+
+def test_each_case_has_exactly_one_rule_mapping() -> None:
+    cases = load_cases(CASE_DATASET)
+
+    for case in cases:
+        assert len(case.rule_ids) == 1, (
+            f"{case.case_id} should have exactly one "
+            f"deterministic rule mapping"
+        )

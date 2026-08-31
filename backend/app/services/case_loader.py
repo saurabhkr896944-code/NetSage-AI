@@ -16,40 +16,70 @@ REQUIRED_COLUMNS = {
 }
 
 
-def load_cases(csv_path: str | Path) -> list[TroubleshootingCase]:
+def load_cases(
+    csv_path: str | Path,
+) -> list[TroubleshootingCase]:
     path = Path(csv_path)
 
     if not path.exists():
-        raise FileNotFoundError(f"Case dataset not found: {path}")
+        raise FileNotFoundError(
+            f"Case dataset not found: {path}"
+        )
 
+    # utf-8-sig handles both:
+    # 1. normal UTF-8 files
+    # 2. UTF-8 files containing a BOM
     with path.open(
         mode="r",
-        encoding="utf-8",
+        encoding="utf-8-sig",
         newline="",
     ) as file:
         reader = csv.DictReader(file)
 
         if reader.fieldnames is None:
-            raise ValueError("Case dataset has no header row.")
+            raise ValueError(
+                "Case dataset has no header row."
+            )
 
-        missing_columns = REQUIRED_COLUMNS - set(reader.fieldnames)
+        # Strip whitespace and BOM characters from headers.
+        reader.fieldnames = [
+            field.strip().lstrip("\ufeff")
+            for field in reader.fieldnames
+            if field is not None
+        ]
+
+        missing_columns = (
+            REQUIRED_COLUMNS - set(reader.fieldnames)
+        )
 
         if missing_columns:
             raise ValueError(
-                f"Case dataset is missing columns: "
+                "Case dataset is missing columns: "
                 f"{sorted(missing_columns)}"
             )
 
         cases: list[TroubleshootingCase] = []
 
         for row in reader:
+            # Normalize row keys as well, so the loader remains
+            # robust if a CSV contains unexpected BOM/whitespace.
+            normalized_row = {
+                key.strip().lstrip("\ufeff"): (
+                    value.strip()
+                    if isinstance(value, str)
+                    else value
+                )
+                for key, value in row.items()
+                if key is not None
+            }
+
             symptoms = [
                 symptom.strip()
-                for symptom in row["symptoms"].split(";")
+                for symptom in normalized_row["symptoms"].split(";")
                 if symptom.strip()
             ]
 
-            evidence_text = row["evidence"].strip()
+            evidence_text = normalized_row["evidence"].strip()
 
             evidence: dict[str, str] = {}
 
@@ -63,24 +93,24 @@ def load_cases(csv_path: str | Path) -> list[TroubleshootingCase]:
 
             rule_ids = [
                 rule_id.strip()
-                for rule_id in row["rule_ids"].split(";")
+                for rule_id in normalized_row["rule_ids"].split(";")
                 if rule_id.strip()
             ]
 
             cases.append(
                 TroubleshootingCase(
-                    case_id=row["case_id"].strip(),
-                    title=row["title"].strip(),
-                    device_type=row["device_type"].strip(),
+                    case_id=normalized_row["case_id"],
+                    title=normalized_row["title"],
+                    device_type=normalized_row["device_type"],
                     symptoms=symptoms,
                     evidence=evidence,
                     rule_ids=rule_ids,
                     expected_root_cause=(
-                        row["expected_root_cause"].strip()
+                        normalized_row["expected_root_cause"]
                         or None
                     ),
                     expected_action=(
-                        row["expected_action"].strip()
+                        normalized_row["expected_action"]
                         or None
                     ),
                 )

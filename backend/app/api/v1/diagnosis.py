@@ -39,6 +39,7 @@ def get_case_by_id(case_id: str):
 
 def record_to_diagnosis(record) -> Diagnosis:
     return Diagnosis(
+        diagnosis_id=record.id,
         case_id=record.case_id,
         root_cause=record.root_cause,
         supporting_evidence=json.loads(
@@ -106,13 +107,20 @@ def diagnose(
     except LLMProviderError as exc:
         raise HTTPException(
             status_code=503,
-            detail="AI diagnosis service is temporarily unavailable.",
+            detail=(
+                "AI diagnosis service is temporarily unavailable."
+            ),
         ) from exc
 
     repository = DiagnosisRepository(db)
-    repository.create(diagnosis)
 
-    return diagnosis
+    record = repository.create(diagnosis)
+
+    return diagnosis.model_copy(
+        update={
+            "diagnosis_id": record.id,
+        }
+    )
 
 
 @router.get(
@@ -151,12 +159,16 @@ def get_diagnosis(
 ) -> Diagnosis:
     repository = DiagnosisRepository(db)
 
-    record = repository.get_by_id(diagnosis_id)
+    record = repository.get_by_id(
+        diagnosis_id
+    )
 
     if record is None:
         raise HTTPException(
             status_code=404,
-            detail=f"Diagnosis not found: {diagnosis_id}",
+            detail=(
+                f"Diagnosis not found: {diagnosis_id}"
+            ),
         )
 
     return record_to_diagnosis(record)
@@ -181,7 +193,9 @@ def review_diagnosis(
     if diagnosis is None:
         raise HTTPException(
             status_code=404,
-            detail=f"Diagnosis not found: {diagnosis_id}",
+            detail=(
+                f"Diagnosis not found: {diagnosis_id}"
+            ),
         )
 
     review_repository = ReviewRepository(db)
@@ -211,7 +225,9 @@ def get_diagnosis_review(
     if diagnosis is None:
         raise HTTPException(
             status_code=404,
-            detail=f"Diagnosis not found: {diagnosis_id}",
+            detail=(
+                f"Diagnosis not found: {diagnosis_id}"
+            ),
         )
 
     review_repository = ReviewRepository(db)
@@ -223,7 +239,10 @@ def get_diagnosis_review(
     if review is None:
         raise HTTPException(
             status_code=404,
-            detail=f"Review not found for diagnosis: {diagnosis_id}",
+            detail=(
+                "Review not found for diagnosis: "
+                f"{diagnosis_id}"
+            ),
         )
 
     return record_to_review(review)

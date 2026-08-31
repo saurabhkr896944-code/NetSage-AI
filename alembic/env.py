@@ -1,8 +1,19 @@
 from logging.config import fileConfig
+import sys
+from pathlib import Path
 
 from alembic import context
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
+
+
+# Add the backend directory to Python's import path.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+BACKEND_DIR = PROJECT_ROOT / "backend"
+
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
 
 from app.core.settings import settings
 from app.db import models  # noqa: F401
@@ -17,6 +28,7 @@ if config.config_file_name is not None:
 
 
 target_metadata = Base.metadata
+
 
 config.set_main_option(
     "sqlalchemy.url",
@@ -43,7 +55,10 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
+        config.get_section(
+            config.config_ini_section,
+            {},
+        ),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )

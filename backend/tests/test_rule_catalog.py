@@ -1,40 +1,39 @@
 from app.services.rule_catalog import get_rule_catalog
 
 
-def test_rule_catalog_contains_ten_rules() -> None:
+def test_rule_catalog_contains_thirty_three_rules() -> None:
     catalog = get_rule_catalog()
 
-    assert len(catalog) == 10
+    assert len(catalog) == 33
 
-    rule_ids = [rule.rule_id for rule in catalog]
+    rule_ids = [
+        definition.rule_id
+        for definition in catalog
+    ]
 
     assert rule_ids == [
-        "RULE-001",
-        "RULE-002",
-        "RULE-003",
-        "RULE-004",
-        "RULE-005",
-        "RULE-006",
-        "RULE-007",
-        "RULE-008",
-        "RULE-009",
-        "RULE-010",
+        f"RULE-{number:03d}"
+        for number in range(1, 34)
     ]
 
 
-def test_rule_catalog_contains_unique_rule_ids() -> None:
+def test_rule_catalog_has_unique_rule_ids() -> None:
     catalog = get_rule_catalog()
 
-    rule_ids = [rule.rule_id for rule in catalog]
+    rule_ids = [
+        definition.rule_id
+        for definition in catalog
+    ]
 
     assert len(rule_ids) == len(set(rule_ids))
 
 
-def test_rule_catalog_contains_rule_metadata() -> None:
+def test_rule_catalog_definitions_are_complete() -> None:
     catalog = get_rule_catalog()
 
-    for rule in catalog:
-        assert rule.name
-        assert rule.category
-        assert rule.severity
-        assert rule.rule_class
+    for definition in catalog:
+        assert definition.rule_id
+        assert definition.name
+        assert definition.category
+        assert definition.severity
+        assert definition.rule_class
