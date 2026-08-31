@@ -12,6 +12,10 @@ class TroubleshootingCase(BaseModel):
         default_factory=dict
     )
 
+    topology_note: str | None = None
+
+    show_output: str | None = None
+
     rule_ids: list[str] = Field(
         default_factory=list
     )

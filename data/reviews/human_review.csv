@@ -1,0 +1,6 @@
+case_id,review_status,final_root_cause,evidence,reviewer_notes,reviewed_by
+CASE-001,Accepted,Interface congestion,Interface utilization: 96%,Diagnosis correctly identified the high-utilization evidence and proposed relevant next steps.,reviewer
+CASE-006,Edited,DNS resolution failure,DNS resolution status: failed,AI was corrected because DNS failure did not prove that the DNS server itself was unreachable.,reviewer
+CASE-017,Edited,Default gateway unreachable,Gateway reachability: failed,AI was corrected because gateway unreachability did not prove that the gateway device was down.,reviewer
+CASE-021,Rejected,ACL blocking traffic,ACL deny matches: true,The proposed remediation was rejected because the evidence showed blocking but did not justify removing the ACL.,reviewer
+CASE-033,Accepted,Incorrect subnet mask,Subnet mask mismatch: incorrect,Diagnosis matched the supplied evidence and expected fault.,reviewer

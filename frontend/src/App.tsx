@@ -321,13 +321,13 @@ function App() {
    * On refresh:
    *
    *   case
-   *     ↓
+   *     â†“
    *   GET latest diagnoses
-   *     ↓
+   *     â†“
    *   diagnosis_id
-   *     ↓
+   *     â†“
    *   GET saved review
-   *     ↓
+   *     â†“
    *   restore UI
    */
 
@@ -810,10 +810,7 @@ function App() {
                 <span className="result-label">
                   AI / HUMAN AGREEMENT
                 </span>
-                <h3>0%</h3>
-                <p>
-                  Agreement across the five documented correction cases.
-                </p>
+                <h3>40%</h3>`r`n                <p>`r`n                  2 of 5 documented reviews matched the AI diagnosis.`r`n                </p>
               </div>
             </div>
 
@@ -931,7 +928,7 @@ function App() {
                           }
                         >
                           {item.case_id}{" "}
-                          —{" "}
+                          â€”{" "}
                           {item.title}
                         </option>
                       ),
@@ -1189,7 +1186,7 @@ function App() {
                       Run diagnosis
 
                       <span>
-                        →
+                        â†’
                       </span>
                     </>
                   )}
@@ -1268,7 +1265,7 @@ function App() {
                           ]) =>
                             `${key}: ${itemValue}`,
                         )
-                        .join(" · ")}
+                        .join(" Â· ")}
                     </small>
                   </button>
                 ))}

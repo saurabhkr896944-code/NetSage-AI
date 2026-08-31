@@ -1,34 +1,111 @@
-﻿"case_id","title","device_type","symptoms","evidence","rule_ids","expected_root_cause","expected_action","osi_layer","concept","severity"
-"CASE-001","High interface utilization","router","Packet loss;Slow application response","Interface utilization: 96%","RULE-001","Interface congestion","Investigate traffic source and evaluate interface capacity","Layer 1","Interface utilization","high"
-"CASE-002","Excessive packet loss","switch","Intermittent connectivity;Application timeouts","Packet loss: 8%","RULE-002","Link degradation or congestion","Check interface errors congestion physical connectivity and upstream links","Layer 1","Packet loss","high"
-"CASE-003","High network latency","router","Slow application response;Delayed acknowledgements","Latency: 150 ms","RULE-003","Network path congestion or routing issue","Check network path congestion routing and upstream connectivity","Layer 3","Latency and path performance","medium"
-"CASE-004","Interface down","switch","Host unreachable;Connectivity lost","Interface status: down","RULE-004","Interface or physical link failure","Check interface configuration physical link cabling and connected device","Layer 1","Interface state","critical"
-"CASE-005","OSPF neighbor not fully established","router","Routes missing;Intermittent connectivity","OSPF neighbor state: INIT","RULE-005","OSPF adjacency failure","Check OSPF parameters interface connectivity area configuration timers authentication and MTU","Layer 3","OSPF adjacency","high"
-"CASE-006","DNS resolution failure","server","Hostname resolution fails;Applications cannot connect","DNS resolution status: failed","RULE-006","DNS service or DNS connectivity failure","Check DNS server reachability configuration records and network connectivity","Layer 7","DNS resolution","high"
-"CASE-007","DHCP lease failure","switch","Client has no IP address;Client cannot access network","DHCP lease status: failed","RULE-007","DHCP service relay or address-pool issue","Check DHCP server availability VLAN configuration DHCP relay and address-pool capacity","Layer 7","DHCP address assignment","high"
-"CASE-008","BGP neighbor down","router","External routes missing;Internet connectivity degraded","BGP neighbor state: Active","RULE-008","BGP peering failure","Check peer reachability AS configuration authentication timers route policies and TCP port 179","Layer 3","BGP peering","critical"
-"CASE-009","High CPU utilization","router","Control-plane response is slow;Network instability","CPU utilization: 92%","RULE-009","Excessive device CPU utilization","Identify CPU-intensive processes and investigate traffic spikes control-plane activity or faults","Layer 3","Device CPU utilization","high"
-"CASE-010","High memory utilization","switch","Device performance degradation;Unexpected process behavior","Memory utilization: 91%","RULE-010","Excessive device memory utilization","Identify memory-intensive processes and investigate memory leaks large tables or abnormal activity","Layer 3","Device memory utilization","high"
-"CASE-011","VLAN mismatch","switch","Host cannot communicate with devices in another VLAN","VLAN assignment mismatch: true","RULE-014","Incorrect VLAN assignment","Verify switchport VLAN configuration and ensure connected devices are assigned to the correct VLAN","Layer 2","VLAN assignment","high"
-"CASE-012","Trunk link failure","switch","Multiple VLANs unreachable;Inter-switch connectivity degraded","Trunk status: down","RULE-016","Trunk link failure","Check trunk configuration physical connectivity allowed VLANs and encapsulation settings","Layer 2","802.1Q trunking","high"
-"CASE-013","STP topology change","switch","Intermittent connectivity;Network convergence delays","STP topology changes: 25","RULE-017","Frequent STP topology changes","Identify the source of topology changes and inspect access ports cabling and STP configuration","Layer 2","STP topology","medium"
-"CASE-014","STP blocking path","switch","Expected network path unavailable;Redundant path appears inactive","STP port state: blocking","RULE-018","STP blocked port","Verify STP root bridge selection path cost port priority and intended redundancy","Layer 2","STP path selection","medium"
-"CASE-015","ARP resolution failure","router","Local destination unreachable;Intermittent connectivity","ARP resolution: failed","RULE-019","ARP resolution failure","Check Layer 2 connectivity ARP tables VLAN configuration and duplicate addressing","Layer 2","ARP resolution","high"
-"CASE-016","Duplicate IP address","switch","Intermittent connectivity;ARP entries change unexpectedly","Duplicate IP detected: true","RULE-011","Duplicate IP addressing","Identify the devices using the duplicate address and correct the IP configuration","Layer 3","IP addressing","critical"
-"CASE-017","Default gateway unreachable","switch","Hosts cannot reach external networks","Gateway reachability: failed","RULE-013","Default gateway connectivity failure","Check host gateway configuration VLAN membership gateway interface status and Layer 2 connectivity","Layer 3","Default gateway","high"
-"CASE-018","Static route missing","router","Remote subnet unreachable","Route to 10.10.20.0/24: missing","RULE-015","Missing static route","Verify routing requirements and configure or restore the required static route","Layer 3","Static routing","high"
-"CASE-019","Routing loop","router","High latency;TTL exceeded;Traffic fails to reach destination","TTL exceeded: true","RULE-020","Routing loop","Inspect routing tables route advertisements and next-hop configuration for affected prefixes","Layer 3","Routing loop prevention","critical"
-"CASE-020","Incorrect next hop","router","Remote network unreachable","Next-hop reachability: failed","RULE-021","Invalid or unreachable next hop","Verify next-hop address routing table entries and connectivity to the next-hop device","Layer 3","Next-hop routing","high"
-"CASE-021","ACL blocking traffic","firewall","Application connection refused;Ping may succeed","ACL deny matches: true","RULE-022","Access control rule blocking traffic","Review ACL entries and verify required source destination protocol and port traffic is permitted","Layer 3","Access control","high"
-"CASE-022","NAT translation failure","router","Internal users cannot access external service","NAT translations: 0","RULE-023","NAT configuration or translation failure","Check NAT rules inside and outside interfaces address pools and translation counters","Layer 3","NAT translation","high"
-"CASE-023","MTU mismatch","router","Large packets fail;Small packets succeed","Path MTU mismatch: true","RULE-024","MTU mismatch","Compare MTU settings along the path and verify fragmentation or PMTUD behavior","Layer 3","MTU and fragmentation","medium"
-"CASE-024","Interface input errors","switch","Packet loss;Intermittent connectivity","Input errors: 1250","RULE-025","Physical or Layer 2 interface errors","Inspect cabling transceivers duplex settings interface counters and physical-layer conditions","Layer 1","Interface input errors","high"
-"CASE-025","Interface output drops","router","Packet loss;Application performance degradation","Output drops: 1800","RULE-026","Interface congestion causing output drops","Check interface utilization queue statistics traffic patterns and link capacity","Layer 2","Interface output drops","high"
-"CASE-026","Link flapping","switch","Intermittent connectivity;Repeated link state changes","Link transitions: 18","RULE-027","Unstable physical or logical link","Inspect physical cabling optics interface errors speed and duplex and connected-device stability","Layer 1","Physical link stability","high"
-"CASE-027","Default route missing","router","Internet access unavailable;Internal networks reachable","Default route: missing","RULE-028","Missing default route","Verify the routing table and restore the appropriate default route or dynamic routing advertisement","Layer 3","Default routing","high"
-"CASE-028","NTP synchronization failure","router","Incorrect timestamps;Log correlation unreliable","NTP synchronization: failed","RULE-029","NTP server reachability or configuration failure","Check NTP server reachability configuration source interface authentication and clock settings","Layer 7","NTP synchronization","medium"
-"CASE-029","Syslog delivery failure","router","Centralized logs are missing","Syslog delivery: failed","RULE-030","Syslog destination or connectivity failure","Verify syslog server address transport configuration routing ACLs and server availability","Layer 7","Syslog delivery","medium"
-"CASE-030","SNMP monitoring failure","switch","Monitoring dashboard shows missing device metrics","SNMP polling: failed","RULE-031","SNMP configuration or reachability failure","Check SNMP community or credentials source ACLs SNMP configuration and management connectivity","Layer 7","SNMP monitoring","medium"
-"CASE-031","Wireless client authentication failure","wireless-controller","Client cannot join WLAN;Authentication repeatedly fails","802.1X authentication status: failed","RULE-032","Wireless authentication or RADIUS configuration failure","Verify WLAN security settings RADIUS reachability authentication policy credentials and client configuration","Layer 7","WLAN authentication","high"
-"CASE-032","Wireless channel interference","access-point","Low wireless throughput;Intermittent client connectivity","Channel utilization: 91%","RULE-033","RF channel interference or congestion","Inspect RF utilization neighboring access points channel assignment interference sources and radio configuration","Layer 1","RF interference and channel utilization","high"
-"CASE-033","Incorrect subnet mask","router","Remote hosts unreachable;Local connectivity appears normal","Subnet mask mismatch: incorrect","RULE-012","Incorrect subnet mask","Verify the host and interface subnet masks against the intended network prefix","Layer 3","IP addressing","high"
+case_id,title,device_type,symptoms,evidence,rule_ids,expected_root_cause,expected_action,osi_layer,concept,severity,topology_note,show_output
+CASE-001,High interface utilization,router,Packet loss;Slow application response,Interface utilization: 96%,RULE-001,Interface congestion,Investigate traffic source and evaluate interface capacity,Layer 1,Interface utilization,high,Router uplink connects the affected LAN to the upstream network.,"show interfaces GigabitEthernet0/1
+  5 minute input rate: high
+  5 minute output rate: high
+  interface utilization: 96%"
+CASE-002,Excessive packet loss,switch,Intermittent connectivity;Application timeouts,Packet loss: 8%,RULE-002,Packet loss on the affected path,Check interface errors and the upstream path for loss,Layer 1,Packet loss,high,Access switch connects the affected clients to the distribution network.,"show interfaces GigabitEthernet0/1
+  input errors: 0
+  output errors: 0
+  packet loss observed: 8%"
+CASE-003,High network latency,router,Slow application response;Delayed acknowledgements,Latency: 150 ms,RULE-003,Elevated path latency,Trace the path and identify the segment introducing latency,Layer 3,Latency and path performance,medium,Router forwards traffic between the client subnet and the application network.,"show ip route
+  destination: application subnet
+  path is reachable
+ping application-server
+  average latency: 150 ms"
+CASE-004,Interface down,switch,Host unreachable;Connectivity lost,Interface status: down,RULE-004,Interface is administratively or operationally down,"Verify interface state, cabling, and the connected device",Layer 1,Interface state,critical,Access switch port connects the affected endpoint to the LAN.,"show interfaces GigabitEthernet0/10
+  line protocol: down
+  interface status: down"
+CASE-005,OSPF neighbor not fully established,router,Routes missing;Intermittent connectivity,OSPF neighbor state: INIT,RULE-005,OSPF adjacency is not fully established,Verify OSPF parameters and neighbor reachability,Layer 3,OSPF adjacency,high,Router forms an OSPF adjacency with an upstream routing peer.,"show ip ospf neighbor
+  neighbor state: INIT
+show ip ospf interface
+  OSPF enabled on interface"
+CASE-006,DNS resolution failure,server,Hostname resolution fails;Applications cannot connect,DNS resolution status: failed,RULE-006,DNS resolution failure,"Verify DNS server configuration, reachability, and service response",Layer 7,DNS resolution,high,Client resolves application hostnames through the configured DNS service.,"nslookup application.example
+  server: configured DNS server
+  DNS request timed out"
+CASE-007,DHCP lease failure,switch,Client has no IP address;Client cannot access network,DHCP lease status: failed,RULE-007,DHCP address assignment failure,"Verify DHCP scope, relay configuration, and DHCP server reachability",Layer 7,DHCP address assignment,high,Client VLAN uses DHCP to obtain addressing from the DHCP service.,"show ip dhcp binding
+  no active binding for client
+show ip interface vlan 30
+  DHCP relay configuration present"
+CASE-008,BGP neighbor down,router,External routes missing;Internet connectivity degraded,BGP neighbor state: Active,RULE-008,BGP peering is not established,"Verify peer reachability, addressing, and BGP parameters",Layer 3,BGP peering,critical,Edge router peers with an upstream router for external routes.,"show ip bgp summary
+  neighbor state: Active
+  prefixes received: 0"
+CASE-009,High CPU utilization,router,Control-plane response is slow;Network instability,CPU utilization: 92%,RULE-009,High device CPU utilization,Identify the process consuming CPU and investigate its cause,Layer 3,Device CPU utilization,high,Router provides routing and control-plane services for the affected network.,"show processes cpu
+  CPU utilization: 92%
+  five minute CPU utilization: high"
+CASE-010,High memory utilization,router,Device performance degradation;Unexpected process behavior,Memory utilization: 91%,RULE-010,High device memory utilization,Identify memory-consuming processes and verify available memory,Layer 3,Device memory utilization,high,Router hosts routing and network-management processes.,"show processes memory
+  memory utilization: 91%
+  available memory: low"
+CASE-011,VLAN mismatch,switch,Host cannot communicate with devices in another VLAN,VLAN assignment mismatch: true,RULE-014,Incorrect VLAN assignment,Verify access-port VLAN membership against the intended VLAN,Layer 2,VLAN assignment,high,Access port connects the affected host to a switch carrying multiple VLANs.,"show vlan brief
+  interface Gi0/12 assigned to unexpected VLAN"
+CASE-012,Trunk link failure,switch,Multiple VLANs unreachable;Inter-switch connectivity degraded,Trunk status: down,RULE-016,802.1Q trunk is down,"Verify trunk state, encapsulation, native VLAN, and physical connectivity",Layer 2,802.1Q trunking,high,Distribution switch connects to an upstream switch over an expected 802.1Q trunk.,"show interfaces trunk
+  trunk interface: Gi0/1
+  trunk status: down"
+CASE-013,STP topology change,switch,Intermittent connectivity;Network convergence delays,STP topology changes: 25,RULE-017,Frequent STP topology changes,Identify the port or device causing repeated topology changes,Layer 2,STP topology,medium,Redundant Layer-2 paths exist between access and distribution switches.,"show spanning-tree detail
+  topology changes: 25
+  last change: recent"
+CASE-014,STP blocking path,switch,Expected network path unavailable;Redundant path appears inactive,STP port state: blocking,RULE-018,STP selected the path as blocking,Verify root-bridge and path-selection decisions before changing STP,Layer 2,STP path selection,medium,Switch has redundant Layer-2 links toward the distribution layer.,"show spanning-tree
+  port Gi0/2
+  role: alternate
+  state: blocking"
+CASE-015,ARP resolution failure,switch,Local destination unreachable;Intermittent connectivity,ARP resolution: failed,RULE-019,ARP resolution failure,"Verify ARP state, VLAN connectivity, and the target device",Layer 2,ARP resolution,high,Hosts on the same LAN rely on ARP to resolve the local destination MAC address.,"show ip arp
+  target IP: incomplete
+  MAC address: unresolved"
+CASE-016,Duplicate IP address,switch,Intermittent connectivity;ARP entries change unexpectedly,Duplicate IP detected: true,RULE-011,Duplicate IP addressing,Locate the conflicting host and correct the addressing configuration,Layer 3,IP addressing,critical,Two hosts are expected to use unique IP addresses within the same subnet.,"show ip arp
+  target IP maps to changing MAC addresses
+  duplicate IP detected: true"
+CASE-017,Default gateway unreachable,router,Hosts cannot reach external networks,Gateway reachability: failed,RULE-013,Default gateway unreachable,"Verify gateway interface state, addressing, and local connectivity",Layer 3,Default gateway,high,Client hosts use a router interface as their default gateway for external networks.,"ping default-gateway
+  timeout
+show ip interface brief
+  gateway interface: configured"
+CASE-018,Static route missing,router,Remote subnet unreachable,Route to 10.10.20.0/24: missing,RULE-015,Required static route is missing,Add or restore the intended route after validating the network design,Layer 3,Static routing,high,Router should have a static route toward the remote 10.10.20.0/24 subnet.,"show ip route 10.10.20.0
+  % Network not in table"
+CASE-019,Routing loop,router,High latency;TTL exceeded;Traffic fails to reach destination,TTL exceeded: true,RULE-020,Routing loop,Trace the route and inspect routing decisions on participating routers,Layer 3,Routing loop prevention,critical,Multiple routers participate in forwarding traffic toward the affected destination.,"traceroute destination
+  repeated router hops
+  TTL exceeded"
+CASE-020,Incorrect next hop,router,Remote network unreachable,Next-hop reachability: failed,RULE-021,Incorrect or unreachable next hop,Verify the route's next-hop address and reachability,Layer 3,Next-hop routing,high,Router forwards the remote subnet through a configured next-hop router.,"show ip route 10.10.20.0
+  next hop: configured address
+ping next-hop
+  timeout"
+CASE-021,ACL blocking traffic,router,Application connection refused;Ping may succeed,ACL deny matches: true,RULE-022,ACL is blocking the traffic,Inspect the matching ACL entry and intended security policy before changing it,Layer 3,Access control,high,Traffic from the client subnet passes through a routed interface with an ACL.,"show access-lists
+  deny entry matches traffic
+  deny matches: true"
+CASE-022,NAT translation failure,router,Internal users cannot access external service,NAT translations: 0,RULE-023,NAT translation failure,"Verify NAT rules, inside/outside interfaces, and matching traffic",Layer 3,NAT translation,high,Internal clients reach an external service through a router performing NAT.,"show ip nat translations
+  active translations: 0
+show ip nat statistics
+  inside/outside interfaces configured"
+CASE-023,MTU mismatch,router,Large packets fail;Small packets succeed,Path MTU mismatch: true,RULE-024,Path MTU mismatch,Verify MTU values along the path and check fragmentation behavior,Layer 3,MTU and fragmentation,medium,Traffic crosses routed links with potentially different MTU settings.,"show interfaces
+  interface MTU: configured value
+ping destination size 1500
+  large packet fails"
+CASE-024,Interface input errors,router,Packet loss;Intermittent connectivity,Input errors: 1250,RULE-025,Interface input errors,"Inspect physical media, duplex settings, and interface health",Layer 1,Interface input errors,high,Router interface receives traffic from the affected network segment.,"show interfaces GigabitEthernet0/1
+  input errors: 1250
+  CRC errors: elevated"
+CASE-025,Interface output drops,router,Packet loss;Application performance degradation,Output drops: 1800,RULE-026,Interface output congestion or queue drops,Inspect interface utilization and output queue behavior,Layer 2,Interface output drops,high,Router forwards traffic through an interface whose egress queue serves the affected path.,"show interfaces GigabitEthernet0/1
+  output drops: 1800
+  output queue drops observed"
+CASE-026,Link flapping,switch,Intermittent connectivity;Repeated link state changes,Link transitions: 18,RULE-027,Unstable physical or logical link,"Inspect cabling, transceiver health, and interface logs",Layer 1,Physical link stability,high,Switch interface connects to a device over a physical Ethernet link.,"show interfaces GigabitEthernet0/10
+  link transitions: 18
+show logging
+  repeated interface state changes"
+CASE-027,Default route missing,router,Internet access unavailable;Internal networks reachable,Default route: missing,RULE-028,Default route is missing,Verify the intended default route and upstream next hop,Layer 3,Default routing,high,Edge router reaches internal networks but requires a default route for Internet-bound traffic.,"show ip route 0.0.0.0
+  % Network not in table"
+CASE-028,NTP synchronization failure,router,Incorrect timestamps;Log correlation unreliable,NTP synchronization: failed,RULE-029,NTP synchronization failure,Verify NTP server reachability and synchronization configuration,Layer 7,NTP synchronization,medium,Network devices synchronize their clocks with a configured NTP service.,"show ntp status
+  clock is unsynchronized
+show ntp associations
+  server: unreachable"
+CASE-029,Syslog delivery failure,server,Centralized logs are missing,Syslog delivery: failed,RULE-030,Syslog delivery failure,"Verify logging destination, reachability, and service availability",Layer 7,Syslog delivery,medium,Network device forwards operational logs to a centralized syslog server.,"show logging
+  logging host: configured
+  messages sent: 0"
+CASE-030,SNMP monitoring failure,server,Monitoring dashboard shows missing device metrics,SNMP polling: failed,RULE-031,SNMP monitoring failure,"Verify SNMP configuration, reachability, and community or credentials",Layer 7,SNMP monitoring,medium,Monitoring server polls the network device using SNMP.,"show snmp
+  SNMP configured
+SNMP polling
+  request timeout"
+CASE-031,Wireless client authentication failure,server,Client cannot join WLAN;Authentication repeatedly fails,802.1X authentication status: failed,RULE-032,WLAN authentication failure,Verify 802.1X configuration and authentication-service reachability,Layer 7,WLAN authentication,high,Wireless client connects through an access point using 802.1X authentication.,"show authentication sessions
+  authentication status: failed
+  method: 802.1X"
+CASE-032,Wireless channel interference,server,Low wireless throughput;Intermittent client connectivity,Channel utilization: 91%,RULE-033,RF channel interference or congestion,Inspect channel utilization and select an appropriate channel or RF plan,Layer 1,RF interference and channel utilization,high,Wireless access point serves clients on a shared RF channel.,"show wireless stats
+  channel utilization: 91%
+  interference detected: high"
+CASE-033,Incorrect subnet mask,router,Remote hosts unreachable;Local connectivity appears normal,Subnet mask mismatch: incorrect,RULE-012,Incorrect subnet mask,Verify the host and interface subnet masks against the intended network prefix,Layer 3,IP addressing,high,Router interface connects the local subnet to remote routed networks.,"show ip interface GigabitEthernet0/1
+  IP address: configured
+  subnet mask: does not match intended prefix"
