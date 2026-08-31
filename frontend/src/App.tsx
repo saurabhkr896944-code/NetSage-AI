@@ -739,6 +739,136 @@ function App() {
           </div>
         </section>
 
+        {cases.length > 0 && (
+          <section className="results-section dashboard-analytics">
+            <div className="results-heading">
+              <div>
+                <div className="panel-kicker">
+                  OPERATIONS DASHBOARD
+                </div>
+                <h2>
+                  Network diagnostic overview
+                </h2>
+              </div>
+
+              <div className="confidence">
+                <span>
+                  Dataset
+                </span>
+                <strong>
+                  {cases.length} cases
+                </strong>
+              </div>
+            </div>
+
+            <div className="result-grid">
+              <div className="result-card">
+                <span className="result-label">
+                  ISSUE TYPES
+                </span>
+                <h3>
+                  {new Set(
+                    cases
+                      .map((item) => item.concept)
+                      .filter(Boolean),
+                  ).size}
+                </h3>
+                <p>
+                  Distinct diagnostic concepts represented in the case library.
+                </p>
+              </div>
+
+              <div className="result-card">
+                <span className="result-label">
+                  HIGH / CRITICAL
+                </span>
+                <h3>
+                  {
+                    cases.filter(
+                      (item) =>
+                        item.severity?.toLowerCase() === "high" ||
+                        item.severity?.toLowerCase() === "critical",
+                    ).length
+                  }
+                </h3>
+                <p>
+                  Cases requiring elevated troubleshooting attention.
+                </p>
+              </div>
+
+              <div className="result-card">
+                <span className="result-label">
+                  RESPONSIBLE AI CORRECTIONS
+                </span>
+                <h3>5</h3>
+                <p>
+                  Documented human corrections retained for Responsible AI evaluation.
+                </p>
+              </div>
+
+              <div className="result-card">
+                <span className="result-label">
+                  AI / HUMAN AGREEMENT
+                </span>
+                <h3>0%</h3>
+                <p>
+                  Agreement across the five documented correction cases.
+                </p>
+              </div>
+            </div>
+
+            <div className="result-grid">
+              <div className="result-card">
+                <span className="result-label">
+                  ISSUE-TYPE DISTRIBUTION
+                </span>
+                <ul>
+                  {Array.from(
+                    cases.reduce(
+                      (counts, item) => {
+                        const key = item.concept || "Unclassified";
+                        counts.set(key, (counts.get(key) || 0) + 1);
+                        return counts;
+                      },
+                      new Map<string, number>(),
+                    ),
+                  )
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([concept, count]) => (
+                      <li key={concept}>
+                        <strong>{concept}</strong>: {count}
+                      </li>
+                    ))}
+                </ul>
+              </div>
+
+              <div className="result-card">
+                <span className="result-label">
+                  SEVERITY DISTRIBUTION
+                </span>
+                <ul>
+                  {Array.from(
+                    cases.reduce(
+                      (counts, item) => {
+                        const key = item.severity || "Unclassified";
+                        counts.set(key, (counts.get(key) || 0) + 1);
+                        return counts;
+                      },
+                      new Map<string, number>(),
+                    ),
+                  )
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([severity, count]) => (
+                      <li key={severity}>
+                        <strong>{severity}</strong>: {count}
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+        )}
+
         <div className="content-grid">
           <section className="panel diagnosis-panel">
             <div className="panel-header">
